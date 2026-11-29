@@ -21,7 +21,7 @@ estadoJogo estado = ESTADO_MENU;
 int largura_tela = 800;
 int altura_tela = 900;
 
-void reiniciarPartida(int *pontuacao, struct Lixeira *lixeira, struct Lixo lixos[], int max_lixos, int *highScore, int *aviso, struct PowerUp *powerUp, int *tempoIma, int *tempoLento) {
+void reiniciarPartida(int *pontuacao, struct Lixeira *lixeira, struct Lixo lixos[], int max_lixos, int *highScore, int *aviso, struct PowerUp *powerUp, int *tempoIma, int *tempoLento, int *novoRecorde) {
 
        if (*pontuacao > *highScore) {
             *highScore = *pontuacao;
@@ -37,6 +37,7 @@ void reiniciarPartida(int *pontuacao, struct Lixeira *lixeira, struct Lixo lixos
     *tempoLento = 0;
     *tempoIma = 0;
     lixeira->tempoConversao = 0;
+    *novoRecorde = 0;
 
     strcpy_s(lixeira->tipo, sizeof(lixeira->tipo), "Papel");
 
@@ -72,6 +73,31 @@ void definirFase(struct Lixeira* lixeira, int *fase, int *inicio, int *fim, int 
         *inicio = 180;
         *fim = 250;
         *velocidade = 6;
+    }
+}
+
+void carregarProgresso(int* maiorFase, int* jogoZerado, int* highscore) {
+    FILE* arquivo;
+
+    if (fopen_s(&arquivo, "progresso.txt", "r") == 0) {
+        int lidos = fscanf_s(arquivo, "%d %d %d", maiorFase, jogoZerado, highscore);
+
+        if (lidos != 3) {
+            *maiorFase = 1;
+            *jogoZerado = 0;
+            *highscore = 0;
+        }
+        fclose(arquivo);
+    }
+}
+
+void salvarProgresso(int maiorFase, int jogoZerado, int highscore) {
+    printf("salvando: %d %d %d\n", maiorFase, jogoZerado, highscore);
+    FILE* arquivo;
+
+    if (fopen_s(&arquivo, "progresso.txt", "w") == 0) {
+        fprintf(arquivo, "%d %d %d\n", maiorFase, jogoZerado, highscore);
+        fclose(arquivo);
     }
 }
 
@@ -148,6 +174,9 @@ int main(void) {
     int jogoZerado = 0;
     int maiorFase = 1;
     int telaPeixe = -1;
+    int novoRecorde = 0;
+
+    carregarProgresso(&maiorFase, &jogoZerado, &highScore);
 
     al_start_timer(timer);
     int rodando = 1;
@@ -178,7 +207,7 @@ int main(void) {
             } 
             else if (estado == ESTADO_VITORIA) {
                 if (evento.keyboard.keycode == ALLEGRO_KEY_ENTER) {
-                    reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma);
+                    reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma, &novoRecorde);
                     estado = ESTADO_JOGANDO;
                 }
                 else if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
@@ -201,12 +230,12 @@ int main(void) {
             if (estado == ESTADO_MENU) {
                 if (evento.mouse.x > 192 && evento.mouse.x < 607 && evento.mouse.y > 463 && evento.mouse.y < 531) {
                     if (evento.mouse.button == 1) {
-                        reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma);
+                        reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma, &novoRecorde);
                         estado = ESTADO_JOGANDO;
                     }
                 } else if (evento.mouse.x > 192 && evento.mouse.x < 607 && evento.mouse.y > 550 && evento.mouse.y < 618) {
                     if (evento.mouse.button == 1) {
-                        reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma);
+                        reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma, &novoRecorde);
                         estado = ESTADO_ENCICLOPEDIA;
                     }
                 }
@@ -215,7 +244,7 @@ int main(void) {
             else if (estado == ESTADO_GAMEOVER) {
                 if (evento.mouse.x > 213 && evento.mouse.x < 360 && evento.mouse.y > 564 && evento.mouse.y < 605) {
                     if (evento.mouse.button == 1) {
-                        reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma);
+                        reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma, &novoRecorde);
                         estado = ESTADO_JOGANDO;
                     }
                 } else if (evento.mouse.x > 365 && evento.mouse.x < 493 && evento.mouse.y > 564 && evento.mouse.y < 605) {
@@ -305,6 +334,10 @@ int main(void) {
 
                 definirFase(&lixeira, &fase, &inicio, &fim, &velocidade);
 
+                if (fase > maiorFase) {
+                    maiorFase = fase;
+                }
+
                 if (fase > fase_anterior) {
                     aviso = 180;
                     inicializaLixo(lixos, max_lixos);
@@ -349,6 +382,11 @@ int main(void) {
                     
                 }
 
+                if (pontuacao > highScore) {
+                    highScore = pontuacao;
+                    novoRecorde = 1;
+                }
+
                 if (aviso == 0) {
                     gerarPowerUp(&powerUp, &lixeira, fase);
                     powerUp.velocidade = velocidade;
@@ -367,15 +405,11 @@ int main(void) {
 
                 if (lixeira.vida <= 0) {
                     estado = ESTADO_GAMEOVER;
-                    if (fase > maiorFase) {
-                        maiorFase = fase;
-                    }
+                    salvarProgresso(maiorFase, jogoZerado, highScore);
                 } else if (fase == 5 && lixeira.acertos >= fim) {
                     estado = ESTADO_VITORIA;
                     jogoZerado = 1;
-                    if (fase > maiorFase) {
-                        maiorFase = fase;
-                    }
+                    salvarProgresso(maiorFase, jogoZerado, highScore);
                 }
 
                 exibeVida(lixeira, icone_vida);
@@ -429,7 +463,7 @@ int main(void) {
             else if (estado == ESTADO_VITORIA) {
                 al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, altura_tela / 2, ALLEGRO_ALIGN_CENTER, "PARABÉNS, VOCE VENCEU!!!");
                 al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, (altura_tela / 2) + 10, ALLEGRO_ALIGN_CENTER, "Voce ajudou a limpar o rio, agora as especies podem viver sem medo da extincao");
-                if (pontuacao > highScore) {
+                if (novoRecorde == 1) {
                     al_draw_textf(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, (altura_tela / 2) + 30, ALLEGRO_ALIGN_CENTER, "Pontuação: %d", pontuacao);
                     al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, (altura_tela / 2) + 50, ALLEGRO_ALIGN_CENTER, "NOVO RECORDE");
                     al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, altura_tela / 2 + 70, ALLEGRO_ALIGN_CENTER, "Pressione ENTER para jogar novamente");
@@ -476,6 +510,8 @@ int main(void) {
             al_flip_display();
         }
     }
+
+    salvarProgresso(maiorFase, jogoZerado, highScore);
 
     al_destroy_font(fonte);
     al_destroy_font(pontos);
