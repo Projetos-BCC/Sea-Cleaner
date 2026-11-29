@@ -97,6 +97,7 @@ int main(void) {
     ALLEGRO_BITMAP* icone_vida = al_load_bitmap("images/iconeVida.png");
     ALLEGRO_BITMAP* gameOver = al_load_bitmap("images/seaCleanerGameOver.png");
     ALLEGRO_BITMAP* fundo_enciclopedia = al_load_bitmap("images/enciclopedia.png");
+    ALLEGRO_BITMAP* fundo_especie = al_load_bitmap("images/tela_peixe.png");
     ALLEGRO_BITMAP* peixes1 = al_load_bitmap("images/peixes1.png");
     ALLEGRO_BITMAP* peixes2 = al_load_bitmap("images/peixes2.png");
 
@@ -135,7 +136,7 @@ int main(void) {
     struct Especie especies[9];
 
     int pontuacao = 0;
-    int highScore = 1;
+    int highScore = 0;
     int fase = 1;
     int inicio = 0;
     int fim = 30;
@@ -146,6 +147,7 @@ int main(void) {
     int tempoIma = 0;
     int jogoZerado = 0;
     int maiorFase = 1;
+    int telaPeixe = -1;
 
     al_start_timer(timer);
     int rodando = 1;
@@ -188,6 +190,11 @@ int main(void) {
                     estado = ESTADO_MENU;
                 }
             }
+            else if (estado == ESTADO_ESPECIE) {
+                if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
+                    estado = ESTADO_ENCICLOPEDIA;
+                }
+            }
             
         }
         else if (evento.type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN) {
@@ -219,6 +226,52 @@ int main(void) {
                 else if (evento.mouse.x > 500 && evento.mouse.x < 616 && evento.mouse.y > 564 && evento.mouse.y < 605) {
                     if (evento.mouse.button == 1) {
                         estado = ESTADO_ENCICLOPEDIA;
+                    }
+                }
+            }
+            else if (estado == ESTADO_ENCICLOPEDIA) {
+                if (evento.mouse.button == 1) {
+                    int mx = evento.mouse.x;
+                    int my = evento.mouse.y;
+                    
+
+                    if (mx > 78 && mx < 277 && my > 141 && my < 321) { 
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 0;
+                    }
+                    else if (mx > 303 && mx < 497 && my > 141 && my < 321) { 
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 1; 
+                    }
+                    else if (mx > 523 && mx < 718 && my > 141 && my < 321) { 
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 2; 
+                    }
+
+                    else if (mx > 78 && mx < 277 && my > 375 && my < 558) { 
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 3; 
+                    }
+                    else if (mx > 303 && mx < 497 && my > 375 && my < 558) { 
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 4; 
+                    }
+                    else if (mx > 523 && mx < 718 && my > 375 && my < 558) {
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 5; 
+                    }
+
+                    else if (mx > 78 && mx < 277 && my > 610 && my < 800) { 
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 6; 
+                    }
+                    else if (mx > 303 && mx < 497 && my > 610 && my < 800) { 
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 7; 
+                    }
+                    else if (mx > 523 && mx < 718 && my > 610 && my < 800) { 
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 8; 
                     }
                 }
             }
@@ -403,6 +456,22 @@ int main(void) {
 
                 textosEnciclopedia(peixes, maiorFase, jogoZerado, highScore, peixes1, peixes2);
             }
+            else if (estado == ESTADO_ESPECIE) {
+                al_draw_scaled_bitmap(
+                    fundo_especie,
+                    0, 0,
+                    500, 550,
+                    0, 0,
+                    800, 900,
+                    0
+                );
+
+                paginaEspecie(pontos, telaPeixe, maiorFase, jogoZerado, highScore, peixes1, peixes2);
+
+                
+
+                al_draw_text(pontos, al_map_rgb(60, 40, 20), 400, 820, ALLEGRO_ALIGN_CENTER, "Pressione ESC para voltar");
+            }
 
             al_flip_display();
         }
@@ -423,6 +492,7 @@ int main(void) {
     al_destroy_bitmap(fundo_enciclopedia);
     al_destroy_bitmap(peixes1);
     al_destroy_bitmap(peixes2);
+    al_destroy_bitmap(fundo_especie);
 
     return 0;
 }

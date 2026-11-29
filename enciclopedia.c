@@ -292,3 +292,145 @@ void textosEnciclopedia(ALLEGRO_FONT* titulo, int maiorFase, int jogoZerado, int
         al_draw_text(titulo, al_map_rgb(0, 0, 0), 622, 816, ALLEGRO_ALIGN_CENTER, "1888 PONTOS");
     }
 }
+
+int peixeDesbloqueado(int peixe, int maiorFase, int jogoZerado, int highscore) {
+    if (peixe == 0) {
+        return maiorFase >= 2;
+    }
+    else if (peixe == 1) {
+        return maiorFase >= 3;
+    }
+    else if (peixe == 2) {
+        return maiorFase >= 4;
+    }
+    else if (peixe == 3) {
+        return jogoZerado == 1;
+    }
+    else if (peixe == 4) {
+        return highscore >= 128;
+    }
+    else if (peixe == 5) {
+        return highscore >= 448;
+    }
+    else if (peixe == 6) {
+        return highscore >= 848;
+    }
+    else if (peixe == 7) {
+        return highscore >= 1328;
+    }
+    else if (peixe == 8) {
+        return highscore >= 1888;
+    }
+    return 0;
+}
+
+void paginaEspecie(ALLEGRO_FONT* fonte, int peixe, int maiorFase, int jogoZerado, int highscore, ALLEGRO_BITMAP* peixes1, ALLEGRO_BITMAP* peixes2) {
+    ALLEGRO_COLOR marrom = al_map_rgb(60, 40, 20);
+    int meio = al_get_font_line_height(fonte) / 2;
+
+    ALLEGRO_BITMAP* folha = peixes1;
+    float sx = 0, sy = 0, sw = 1, sh = 1;
+    const char* nome = "";
+    const char* habitat = "";
+    const char* ameacas = "";
+    const char* objetivo = "";
+
+    if (peixe == 0) {
+        nome = "ANDIRA";
+        sx = 70; sy = 21; sw = 206; sh = 86;
+        habitat = "Rio Santo Antônio (MG).";
+        ameacas = "Poluição, mineração e construção de barragens.";
+        objetivo = "Chegue a fase 2.";
+    }
+    else if (peixe == 1) {
+        nome = "BARRIGUDO";
+        sx = 336; sy = 34; sw = 220; sh = 61;
+        habitat = "Rios e riachos do Paraná.";
+        ameacas = "Poluição e destruição do habitat.";
+        objetivo = "Chegue a fase 3.";
+    }
+    else if (peixe == 2) {
+        nome = "CANIVETE";
+        sx = 311; sy = 231; sw = 249; sh = 71;
+        habitat = "Rios Piquiri e Ivaí (PR).";
+        ameacas = "Construção de hidrelétricas.";
+        objetivo = "Chegue a fase 4.";
+    }
+    else if (peixe == 3) {
+        nome = "LAMBARI";
+        sx = 56; sy = 128; sw = 185; sh = 74;
+        habitat = "Rios e riachos de água doce.";
+        ameacas = "Poluição e desmatamento das margens.";
+        objetivo = "Zerar o jogo.";
+    }
+    else if (peixe == 4) {
+        nome = "DOURADA";
+        sx = 60; sy = 215; sw = 204; sh = 84;
+        habitat = "Rio Araguaia e seus afluentes.";
+        ameacas = "Pesca excessiva e degradação dos rios.";
+        objetivo = "Alcance 128 pontos.";
+    }
+    else if (peixe == 5) {
+        nome = "PIRARARA";
+        folha = peixes2;
+        sx = 209; sy = 42; sw = 192; sh = 97;
+        habitat = "Rios da Amazônia e do Araguaia.";
+        ameacas = "Pesca excessiva e destruição do habitat.";
+        objetivo = "Alcance 448 pontos.";
+    }
+    else if (peixe == 6) {
+        nome = "PIRAIBA";
+        folha = peixes2;
+        sx = 413; sy = 48; sw = 192; sh = 85;
+        habitat = "Rios profundos da Amazônia e do Araguaia.";
+        ameacas = "Pesca predatória e degradação dos rios.";
+        objetivo = "Alcance 848 pontos.";
+    }
+    else if (peixe == 7) {
+        nome = "PINTADO";
+        sx = 191; sy = 303; sw = 230; sh = 89;
+        habitat = "Rios das bacias do Paraná e do São Francisco.";
+        ameacas = "Barragens, poluição e pesca excessiva.";
+        objetivo = "Alcance 1328 pontos.";
+    }
+    else if (peixe == 8) {
+        nome = "PIRARUCU";
+        folha = peixes2;
+        sx = 210; sy = 172; sw = 192; sh = 67;
+        habitat = "Rios e lagos da região amazônica.";
+        ameacas = "Pesca excessiva e destruição do habitat.";
+        objetivo = "Alcance 188 pontos (Zere o jogo sem perder nenhum lixo).";
+    }
+
+    float escala = 280.0f / sw;
+    if (sh * escala > 160) {
+        escala = 160.0f / sh;
+    }
+    float lw = sw * escala;
+    float lh = sh * escala;
+    float dx = 400 - lw / 2;
+    float dy = 271 - lh / 2;
+
+    if (peixeDesbloqueado(peixe, maiorFase, jogoZerado, highscore) == 1) {
+        al_draw_scaled_bitmap(folha, sx, sy, sw, sh, dx, dy, lw, lh, 0);
+    }
+    else {
+        al_draw_tinted_scaled_bitmap(folha, al_map_rgb(0, 0, 0), sx, sy, sw, sh, dx, dy, lw, lh, 0);
+        nome = "???";
+        habitat = "???";
+        ameacas = "???";
+    }
+
+    int linha = al_get_font_line_height(fonte) + 2;
+
+    al_draw_text(fonte, marrom, 400, 65 - meio, ALLEGRO_ALIGN_CENTER, nome);
+
+    al_draw_text(fonte, marrom, 400, 412 - meio, ALLEGRO_ALIGN_CENTER, "Habitat");
+    al_draw_multiline_text(fonte, marrom, 95, 442, 610, linha, ALLEGRO_ALIGN_LEFT, habitat);
+
+    al_draw_text(fonte, marrom, 400, 548 - meio, ALLEGRO_ALIGN_CENTER, "Ameaças");
+    al_draw_multiline_text(fonte, marrom, 95, 573, 610, linha, ALLEGRO_ALIGN_LEFT, ameacas);
+
+    al_draw_text(fonte, marrom, 400, 686 - meio, ALLEGRO_ALIGN_CENTER, "Objetivo");
+    al_draw_multiline_text(fonte, marrom, 95, 710, 610, linha, ALLEGRO_ALIGN_LEFT, objetivo);
+}

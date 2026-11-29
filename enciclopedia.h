@@ -14,5 +14,8 @@ struct Especie {
 
 void inicializaEspecies(struct Especie especies[]);
 void textosEnciclopedia(ALLEGRO_FONT* titulo, int maiorFase, int jogoZerado, int highscore, ALLEGRO_BITMAP *peixes1, ALLEGRO_BITMAP* peixes2);
+void textosEspecies(ALLEGRO_FONT* titulo, int maiorFase, int jogoZerado, int highscore, int telaPeixe, ALLEGRO_BITMAP* peixes1, ALLEGRO_BITMAP* peixes2);
+int peixeDesbloqueado(int peixe, int maiorFase, int jogoZerado, int highscore);
+void paginaEspecie(ALLEGRO_FONT* fonte, int peixe, int maiorFase, int jogoZerado, int highscore, ALLEGRO_BITMAP* peixes1, ALLEGRO_BITMAP* peixes2);
 
 #endif
