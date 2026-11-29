@@ -60,19 +60,19 @@ void definirFase(struct Lixeira* lixeira, int *fase, int *inicio, int *fim, int 
         *fase = 3;
         *inicio = 70;
         *fim = 120;
-        *velocidade = 5;
+        *velocidade = 4.5;
     }
     if (lixeira->acertos >= 120) {
         *fase = 4;
         *inicio = 120;
         *fim = 180;
-        *velocidade = 5.5;
+        *velocidade = 5;
     }
     if (lixeira->acertos >= 180) {
         *fase = 5;
         *inicio = 180;
         *fim = 250;
-        *velocidade = 6;
+        *velocidade = 5.5;
     }
 }
 
@@ -92,7 +92,6 @@ void carregarProgresso(int* maiorFase, int* jogoZerado, int* highscore) {
 }
 
 void salvarProgresso(int maiorFase, int jogoZerado, int highscore) {
-    printf("salvando: %d %d %d\n", maiorFase, jogoZerado, highscore);
     FILE* arquivo;
 
     if (fopen_s(&arquivo, "progresso.txt", "w") == 0) {
@@ -126,6 +125,7 @@ int main(void) {
     ALLEGRO_BITMAP* fundo_especie = al_load_bitmap("images/tela_peixe.png");
     ALLEGRO_BITMAP* peixes1 = al_load_bitmap("images/peixes1.png");
     ALLEGRO_BITMAP* peixes2 = al_load_bitmap("images/peixes2.png");
+    ALLEGRO_BITMAP* vitoria = al_load_bitmap("images/seaCleanerVitoria.png");
 
 
     ALLEGRO_EVENT_QUEUE* fila_eventos = al_create_event_queue();
@@ -304,6 +304,18 @@ int main(void) {
                     }
                 }
             }
+            else if (estado == ESTADO_VITORIA) {
+                if (evento.mouse.x > 140 && evento.mouse.x < 394 && evento.mouse.y > 753 && evento.mouse.y < 856) {
+                    if (evento.mouse.button == 1) {
+                        estado = ESTADO_MENU;
+                    }
+                }
+                else if (evento.mouse.x > 424 && evento.mouse.x < 658 && evento.mouse.y > 753 && evento.mouse.y < 856) {
+                    if (evento.mouse.button == 1) {
+                        estado = ESTADO_ENCICLOPEDIA;
+                    }
+                }
+            }
         }
         else if (evento.type == ALLEGRO_EVENT_TIMER) {
             redesenhar = true;
@@ -461,18 +473,15 @@ int main(void) {
 
             }
             else if (estado == ESTADO_VITORIA) {
-                al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, altura_tela / 2, ALLEGRO_ALIGN_CENTER, "PARABÉNS, VOCE VENCEU!!!");
-                al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, (altura_tela / 2) + 10, ALLEGRO_ALIGN_CENTER, "Voce ajudou a limpar o rio, agora as especies podem viver sem medo da extincao");
-                if (novoRecorde == 1) {
-                    al_draw_textf(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, (altura_tela / 2) + 30, ALLEGRO_ALIGN_CENTER, "Pontuação: %d", pontuacao);
-                    al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, (altura_tela / 2) + 50, ALLEGRO_ALIGN_CENTER, "NOVO RECORDE");
-                    al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, altura_tela / 2 + 70, ALLEGRO_ALIGN_CENTER, "Pressione ENTER para jogar novamente");
-                    al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, altura_tela / 2 + 90, ALLEGRO_ALIGN_CENTER, "Pressione ESC para voltar ao menu");
+                al_draw_bitmap(vitoria, 0, 0, 0);
+           
+                if (pontuacao > highScore) {
+                    al_draw_textf(pontos, al_map_rgb(255, 255, 255), 310, 203, ALLEGRO_ALIGN_CENTER, "%d", pontuacao);
+                    al_draw_textf(pontos, al_map_rgb(255, 255, 255), 504, 250, ALLEGRO_ALIGN_CENTER, "%d", pontuacao);
                 }
                 else {
-                    al_draw_textf(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, (altura_tela / 2) + 30, ALLEGRO_ALIGN_CENTER, "Pontuação: %d", pontuacao);
-                    al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, altura_tela / 2 + 50, ALLEGRO_ALIGN_CENTER, "Pressione ENTER para jogar novamente");
-                    al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, altura_tela / 2 + 70, ALLEGRO_ALIGN_CENTER, "Pressione ESC para voltar ao menu");
+                    al_draw_textf(pontos, al_map_rgb(255, 255, 255), 310, 203, ALLEGRO_ALIGN_CENTER, "%d", highScore);
+                    al_draw_textf(pontos, al_map_rgb(255, 255, 255), 504, 250, ALLEGRO_ALIGN_CENTER, "%d", pontuacao);
                 }
             }
             else if (estado == ESTADO_ENCICLOPEDIA) {
@@ -529,6 +538,7 @@ int main(void) {
     al_destroy_bitmap(peixes1);
     al_destroy_bitmap(peixes2);
     al_destroy_bitmap(fundo_especie);
+    al_destroy_bitmap(vitoria);
 
     return 0;
 }
