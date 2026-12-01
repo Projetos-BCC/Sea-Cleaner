@@ -1,6 +1,7 @@
 #include <allegro5/allegro.h>
 #include <allegro5/allegro_primitives.h>
 #include <allegro5/allegro_font.h>
+#include <allegro5/allegro_ttf.h>
 #include <allegro5/allegro_image.h>
 #include <stdio.h>
 #include <string.h>
@@ -13,13 +14,14 @@
 #include "lixo.h"
 #include "colisao.h"
 #include "powerup.h"
+#include "enciclopedia.h"
 
 estadoJogo estado = ESTADO_MENU;
 
 int largura_tela = 800;
 int altura_tela = 900;
 
-void reiniciarPartida(int *pontuacao, struct Lixeira *lixeira, struct Lixo lixos[], int max_lixos, int *highScore, int *aviso, struct PowerUp *powerUp, int *tempoIma, int *tempoLento) {
+void reiniciarPartida(int *pontuacao, struct Lixeira *lixeira, struct Lixo lixos[], int max_lixos, int *highScore, int *aviso, struct PowerUp *powerUp, int *tempoIma, int *tempoLento, int *novoRecorde) {
 
        if (*pontuacao > *highScore) {
             *highScore = *pontuacao;
@@ -35,6 +37,7 @@ void reiniciarPartida(int *pontuacao, struct Lixeira *lixeira, struct Lixo lixos
     *tempoLento = 0;
     *tempoIma = 0;
     lixeira->tempoConversao = 0;
+    *novoRecorde = 0;
 
     strcpy_s(lixeira->tipo, sizeof(lixeira->tipo), "Papel");
 
@@ -57,19 +60,43 @@ void definirFase(struct Lixeira* lixeira, int *fase, int *inicio, int *fim, int 
         *fase = 3;
         *inicio = 70;
         *fim = 120;
-        *velocidade = 5;
+        *velocidade = 4.5;
     }
     if (lixeira->acertos >= 120) {
         *fase = 4;
         *inicio = 120;
         *fim = 180;
-        *velocidade = 6;
+        *velocidade = 5;
     }
     if (lixeira->acertos >= 180) {
         *fase = 5;
         *inicio = 180;
         *fim = 250;
-        *velocidade = 7;
+        *velocidade = 5.5;
+    }
+}
+
+void carregarProgresso(int* maiorFase, int* jogoZerado, int* highscore) {
+    FILE* arquivo;
+
+    if (fopen_s(&arquivo, "progresso.txt", "r") == 0) {
+        int lidos = fscanf_s(arquivo, "%d %d %d", maiorFase, jogoZerado, highscore);
+
+        if (lidos != 3) {
+            *maiorFase = 1;
+            *jogoZerado = 0;
+            *highscore = 0;
+        }
+        fclose(arquivo);
+    }
+}
+
+void salvarProgresso(int maiorFase, int jogoZerado, int highscore) {
+    FILE* arquivo;
+
+    if (fopen_s(&arquivo, "progresso.txt", "w") == 0) {
+        fprintf(arquivo, "%d %d %d\n", maiorFase, jogoZerado, highscore);
+        fclose(arquivo);
     }
 }
 
@@ -81,12 +108,12 @@ int main(void) {
     al_install_mouse();
     al_install_keyboard();
     al_init_font_addon();
+    al_init_ttf_addon();
     al_init_image_addon();
 
     ALLEGRO_DISPLAY* janela = al_create_display(largura_tela, altura_tela);
 
     //INICIALIZACAO DOS SPRITES
-    al_set_new_bitmap_flags(ALLEGRO_NO_PRESERVE_TEXTURE);
     ALLEGRO_BITMAP* sprite_lixeiras = al_load_bitmap("images/lixeiras2d.png");
     ALLEGRO_BITMAP* sprite_lixos = al_load_bitmap("images/lixos2d.png");
     ALLEGRO_BITMAP* fundo_menu = al_load_bitmap("images/seaCleanerMenu.png");
@@ -94,13 +121,21 @@ int main(void) {
     ALLEGRO_BITMAP* sprite_powerUps = al_load_bitmap("images/powerUps.png");
     ALLEGRO_BITMAP* icone_vida = al_load_bitmap("images/iconeVida.png");
     ALLEGRO_BITMAP* gameOver = al_load_bitmap("images/seaCleanerGameOver.png");
-    al_set_new_bitmap_flags(0);
+    ALLEGRO_BITMAP* fundo_enciclopedia = al_load_bitmap("images/enciclopedia.png");
+    ALLEGRO_BITMAP* fundo_especie = al_load_bitmap("images/tela_peixe.png");
+    ALLEGRO_BITMAP* peixes1 = al_load_bitmap("images/peixes1.png");
+    ALLEGRO_BITMAP* peixes2 = al_load_bitmap("images/peixes2.png");
+    ALLEGRO_BITMAP* vitoria = al_load_bitmap("images/seaCleanerVitoria.png");
 
 
     ALLEGRO_EVENT_QUEUE* fila_eventos = al_create_event_queue();
     ALLEGRO_TIMER* timer = al_create_timer(1.0 / 60.0);
-    ALLEGRO_FONT* fonte = al_create_builtin_font();
-    
+
+    //TAMANHO DOS TEXTOS
+    ALLEGRO_FONT* fonte = al_load_ttf_font("font/fonte.ttf", 8, 0);
+    ALLEGRO_FONT* peixes = al_load_ttf_font("font/fonte.ttf", 10, 0);
+    ALLEGRO_FONT* pontos = al_load_ttf_font("font/fonte.ttf", 16, 0);
+    ALLEGRO_FONT* titulo = al_load_ttf_font("font/fonte.ttf", 24, 0);
 
     al_register_event_source(fila_eventos, al_get_display_event_source(janela));
     al_register_event_source(fila_eventos, al_get_timer_event_source(timer));
@@ -123,6 +158,9 @@ int main(void) {
     struct PowerUp powerUp;
     inicializaPowerUp(&powerUp);
 
+    //INICIALIZACAO DOS PEIXES
+    struct Especie especies[9];
+
     int pontuacao = 0;
     int highScore = 0;
     int fase = 1;
@@ -133,6 +171,12 @@ int main(void) {
     int aviso = 0;
     int tempoLento = 0;
     int tempoIma = 0;
+    int jogoZerado = 0;
+    int maiorFase = 1;
+    int telaPeixe = -1;
+    int novoRecorde = 0;
+
+    carregarProgresso(&maiorFase, &jogoZerado, &highScore);
 
     al_start_timer(timer);
     int rodando = 1;
@@ -160,22 +204,24 @@ int main(void) {
                     pontuacao = 0;
                     estado = ESTADO_MENU;
                 }
-            } else if (estado == ESTADO_GAMEOVER) {
+            } 
+            else if (estado == ESTADO_VITORIA) {
                 if (evento.keyboard.keycode == ALLEGRO_KEY_ENTER) {
-                    reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma);
+                    reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma, &novoRecorde);
                     estado = ESTADO_JOGANDO;
                 }
                 else if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
                     estado = ESTADO_MENU;
                 }
             }
-            else if (estado == ESTADO_VITORIA) {
-                if (evento.keyboard.keycode == ALLEGRO_KEY_ENTER) {
-                    reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma);
-                    estado = ESTADO_JOGANDO;
-                }
-                else if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
+            else if (estado == ESTADO_ENCICLOPEDIA) {
+                if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
                     estado = ESTADO_MENU;
+                }
+            }
+            else if (estado == ESTADO_ESPECIE) {
+                if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
+                    estado = ESTADO_ENCICLOPEDIA;
                 }
             }
             
@@ -184,8 +230,13 @@ int main(void) {
             if (estado == ESTADO_MENU) {
                 if (evento.mouse.x > 192 && evento.mouse.x < 607 && evento.mouse.y > 463 && evento.mouse.y < 531) {
                     if (evento.mouse.button == 1) {
-                        reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma);
+                        reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma, &novoRecorde);
                         estado = ESTADO_JOGANDO;
+                    }
+                } else if (evento.mouse.x > 192 && evento.mouse.x < 607 && evento.mouse.y > 550 && evento.mouse.y < 618) {
+                    if (evento.mouse.button == 1) {
+                        reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma, &novoRecorde);
+                        estado = ESTADO_ENCICLOPEDIA;
                     }
                 }
                 
@@ -193,12 +244,75 @@ int main(void) {
             else if (estado == ESTADO_GAMEOVER) {
                 if (evento.mouse.x > 213 && evento.mouse.x < 360 && evento.mouse.y > 564 && evento.mouse.y < 605) {
                     if (evento.mouse.button == 1) {
-                        reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma);
+                        reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma, &novoRecorde);
                         estado = ESTADO_JOGANDO;
                     }
                 } else if (evento.mouse.x > 365 && evento.mouse.x < 493 && evento.mouse.y > 564 && evento.mouse.y < 605) {
                     if (evento.mouse.button == 1) {
                         estado = ESTADO_MENU;
+                    }
+                }
+                else if (evento.mouse.x > 500 && evento.mouse.x < 616 && evento.mouse.y > 564 && evento.mouse.y < 605) {
+                    if (evento.mouse.button == 1) {
+                        estado = ESTADO_ENCICLOPEDIA;
+                    }
+                }
+            }
+            else if (estado == ESTADO_ENCICLOPEDIA) {
+                if (evento.mouse.button == 1) {
+                    int mx = evento.mouse.x;
+                    int my = evento.mouse.y;
+                    
+
+                    if (mx > 78 && mx < 277 && my > 141 && my < 321) { 
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 0;
+                    }
+                    else if (mx > 303 && mx < 497 && my > 141 && my < 321) { 
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 1; 
+                    }
+                    else if (mx > 523 && mx < 718 && my > 141 && my < 321) { 
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 2; 
+                    }
+
+                    else if (mx > 78 && mx < 277 && my > 375 && my < 558) { 
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 3; 
+                    }
+                    else if (mx > 303 && mx < 497 && my > 375 && my < 558) { 
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 4; 
+                    }
+                    else if (mx > 523 && mx < 718 && my > 375 && my < 558) {
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 5; 
+                    }
+
+                    else if (mx > 78 && mx < 277 && my > 610 && my < 800) { 
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 6; 
+                    }
+                    else if (mx > 303 && mx < 497 && my > 610 && my < 800) { 
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 7; 
+                    }
+                    else if (mx > 523 && mx < 718 && my > 610 && my < 800) { 
+                        estado = ESTADO_ESPECIE;
+                        telaPeixe = 8; 
+                    }
+                }
+            }
+            else if (estado == ESTADO_VITORIA) {
+                if (evento.mouse.x > 140 && evento.mouse.x < 394 && evento.mouse.y > 753 && evento.mouse.y < 856) {
+                    if (evento.mouse.button == 1) {
+                        estado = ESTADO_MENU;
+                    }
+                }
+                else if (evento.mouse.x > 424 && evento.mouse.x < 658 && evento.mouse.y > 753 && evento.mouse.y < 856) {
+                    if (evento.mouse.button == 1) {
+                        estado = ESTADO_ENCICLOPEDIA;
                     }
                 }
             }
@@ -231,6 +345,10 @@ int main(void) {
                 exibeLixeira(lixeira, sprite_lixeiras);
 
                 definirFase(&lixeira, &fase, &inicio, &fim, &velocidade);
+
+                if (fase > maiorFase) {
+                    maiorFase = fase;
+                }
 
                 if (fase > fase_anterior) {
                     aviso = 180;
@@ -276,6 +394,11 @@ int main(void) {
                     
                 }
 
+                if (pontuacao > highScore) {
+                    highScore = pontuacao;
+                    novoRecorde = 1;
+                }
+
                 if (aviso == 0) {
                     gerarPowerUp(&powerUp, &lixeira, fase);
                     powerUp.velocidade = velocidade;
@@ -294,8 +417,11 @@ int main(void) {
 
                 if (lixeira.vida <= 0) {
                     estado = ESTADO_GAMEOVER;
+                    salvarProgresso(maiorFase, jogoZerado, highScore);
                 } else if (fase == 5 && lixeira.acertos >= fim) {
                     estado = ESTADO_VITORIA;
+                    jogoZerado = 1;
+                    salvarProgresso(maiorFase, jogoZerado, highScore);
                 }
 
                 exibeVida(lixeira, icone_vida);
@@ -314,16 +440,15 @@ int main(void) {
 
             }
             else if (estado == ESTADO_GAMEOVER) {
-                al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, altura_tela / 2, ALLEGRO_ALIGN_CENTER, "GAME OVER");
                 al_draw_bitmap(gameOver, 180, 210, 0);
 
                 if (pontuacao > highScore) {
-                    al_draw_textf(fonte, al_map_rgb(255, 255, 255), 386, 418, ALLEGRO_ALIGN_CENTER, "%d", pontuacao);
-                    al_draw_textf(fonte, al_map_rgb(255, 255, 255), 478, 446, ALLEGRO_ALIGN_CENTER, "%d", pontuacao);
+                    al_draw_textf(pontos, al_map_rgb(255, 255, 255), 398, 413, ALLEGRO_ALIGN_CENTER, "%d", pontuacao);
+                    al_draw_textf(pontos, al_map_rgb(255, 255, 255), 488, 441, ALLEGRO_ALIGN_CENTER, "%d", pontuacao);
                 }
                 else {
-                    al_draw_textf(fonte, al_map_rgb(255, 255, 255), 386, 418, ALLEGRO_ALIGN_CENTER, "%d", highScore);
-                    al_draw_textf(fonte, al_map_rgb(255, 255, 255), 478, 446, ALLEGRO_ALIGN_CENTER, "%d", pontuacao);
+                    al_draw_textf(pontos, al_map_rgb(255, 255, 255), 398, 413, ALLEGRO_ALIGN_CENTER, "%d", highScore);
+                    al_draw_textf(pontos, al_map_rgb(255, 255, 255), 488, 441, ALLEGRO_ALIGN_CENTER, "%d", pontuacao);
                 }          
               
                 
@@ -348,26 +473,58 @@ int main(void) {
 
             }
             else if (estado == ESTADO_VITORIA) {
-                al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, altura_tela / 2, ALLEGRO_ALIGN_CENTER, "PARABÉNS, VOCE VENCEU!!!");
-                al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, (altura_tela / 2) + 10, ALLEGRO_ALIGN_CENTER, "Voce ajudou a limpar o rio, agora as especies podem viver sem medo da extincao");
+                al_draw_bitmap(vitoria, 0, 0, 0);
+           
                 if (pontuacao > highScore) {
-                    al_draw_textf(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, (altura_tela / 2) + 30, ALLEGRO_ALIGN_CENTER, "Pontuação: %d", pontuacao);
-                    al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, (altura_tela / 2) + 50, ALLEGRO_ALIGN_CENTER, "NOVO RECORDE");
-                    al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, altura_tela / 2 + 70, ALLEGRO_ALIGN_CENTER, "Pressione ENTER para jogar novamente");
-                    al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, altura_tela / 2 + 90, ALLEGRO_ALIGN_CENTER, "Pressione ESC para voltar ao menu");
+                    al_draw_textf(pontos, al_map_rgb(255, 255, 255), 310, 203, ALLEGRO_ALIGN_CENTER, "%d", pontuacao);
+                    al_draw_textf(pontos, al_map_rgb(255, 255, 255), 504, 250, ALLEGRO_ALIGN_CENTER, "%d", pontuacao);
                 }
                 else {
-                    al_draw_textf(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, (altura_tela / 2) + 30, ALLEGRO_ALIGN_CENTER, "Pontuação: %d", pontuacao);
-                    al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, altura_tela / 2 + 50, ALLEGRO_ALIGN_CENTER, "Pressione ENTER para jogar novamente");
-                    al_draw_text(fonte, al_map_rgb(255, 255, 255), largura_tela / 2, altura_tela / 2 + 70, ALLEGRO_ALIGN_CENTER, "Pressione ESC para voltar ao menu");
+                    al_draw_textf(pontos, al_map_rgb(255, 255, 255), 310, 203, ALLEGRO_ALIGN_CENTER, "%d", highScore);
+                    al_draw_textf(pontos, al_map_rgb(255, 255, 255), 504, 250, ALLEGRO_ALIGN_CENTER, "%d", pontuacao);
                 }
+            }
+            else if (estado == ESTADO_ENCICLOPEDIA) {
+                al_draw_scaled_bitmap(
+                    fundo_enciclopedia,
+                    0, 0, 
+                    500, 550, 
+                    0, 0,
+                    800, 900,
+                    0
+                );
+
+                al_draw_text(titulo, al_map_rgb(0, 0, 0), 400, 30, ALLEGRO_ALIGN_CENTER, "ENCICLOPEDIA");
+                al_draw_text(pontos, al_map_rgb(0, 0, 0), 400, 880, ALLEGRO_ALIGN_CENTER, "Pressione ESC para voltar ao menu");
+
+                textosEnciclopedia(peixes, maiorFase, jogoZerado, highScore, peixes1, peixes2);
+            }
+            else if (estado == ESTADO_ESPECIE) {
+                al_draw_scaled_bitmap(
+                    fundo_especie,
+                    0, 0,
+                    500, 550,
+                    0, 0,
+                    800, 900,
+                    0
+                );
+
+                paginaEspecie(pontos, telaPeixe, maiorFase, jogoZerado, highScore, peixes1, peixes2);
+
+                
+
+                al_draw_text(pontos, al_map_rgb(60, 40, 20), 400, 820, ALLEGRO_ALIGN_CENTER, "Pressione ESC para voltar");
             }
 
             al_flip_display();
         }
     }
 
+    salvarProgresso(maiorFase, jogoZerado, highScore);
+
     al_destroy_font(fonte);
+    al_destroy_font(pontos);
+    al_destroy_font(titulo);
     al_destroy_timer(timer);
     al_destroy_event_queue(fila_eventos);
     al_destroy_display(janela);
@@ -376,6 +533,12 @@ int main(void) {
     al_destroy_bitmap(fundo_menu);
     al_destroy_bitmap(pause);
     al_destroy_bitmap(icone_vida);
+    al_destroy_bitmap(gameOver);
+    al_destroy_bitmap(fundo_enciclopedia);
+    al_destroy_bitmap(peixes1);
+    al_destroy_bitmap(peixes2);
+    al_destroy_bitmap(fundo_especie);
+    al_destroy_bitmap(vitoria);
 
     return 0;
 }
