@@ -149,15 +149,15 @@ int main(void) {
     al_set_new_bitmap_flags(0);
 
     //INICIALIZACAO DOS SONS
-    ALLEGRO_SAMPLE* som_clique = al_load_sample("sounds/click.wav");
-    ALLEGRO_SAMPLE* som_inicio = al_load_sample("sounds/inicia.wav");
-    ALLEGRO_SAMPLE* som_coleta = al_load_sample("sounds/coleta.wav");
-    ALLEGRO_SAMPLE* som_dano = al_load_sample("sounds/dano.wav");
-    ALLEGRO_SAMPLE* som_gameover = al_load_sample("sounds/gameover.wav");
-    ALLEGRO_SAMPLE* som_powerup = al_load_sample("sounds/powerup.wav");
-    ALLEGRO_SAMPLE* som_vitoria = al_load_sample("sounds/vitoria.wav");
+    ALLEGRO_SAMPLE* som_clique = al_load_sample("sounds/click.ogg");
+    ALLEGRO_SAMPLE* som_inicio = al_load_sample("sounds/inicia.ogg");
+    ALLEGRO_SAMPLE* som_coleta = al_load_sample("sounds/coleta.ogg");
+    ALLEGRO_SAMPLE* som_dano = al_load_sample("sounds/dano.ogg");
+    ALLEGRO_SAMPLE* som_gameover = al_load_sample("sounds/gameover.ogg");
+    ALLEGRO_SAMPLE* som_powerup = al_load_sample("sounds/powerup.ogg");
+    ALLEGRO_SAMPLE* som_vitoria = al_load_sample("sounds/vitoria.ogg");
 
-    ALLEGRO_AUDIO_STREAM* musica = al_load_audio_stream("sounds/fundo.wav", 4, 2048);
+    ALLEGRO_AUDIO_STREAM* musica = al_load_audio_stream("sounds/fundo.ogg", 4, 2048);
 
     if (musica != NULL) {
         al_attach_audio_stream_to_mixer(musica, al_get_default_mixer());
