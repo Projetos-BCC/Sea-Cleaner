@@ -46,7 +46,8 @@ void posicionarLixoSeguro(struct Lixo lixos[], int i, int max_lixos, int inicial
     } while (colidiu);
 }
 
-void colisao(struct Lixo lixos[], int i, int max_lixos, struct Lixeira *lixeira, int* pontuacao) {
+int colisao(struct Lixo lixos[], int i, int max_lixos, struct Lixeira *lixeira, int* pontuacao) {
+    int resultado = 0;
     struct Lixo* lixo = &lixos[i];
 
     if (lixo->x + lixo->largura > lixeira->x && lixo->x < lixeira->x + lixeira->largura &&
@@ -76,11 +77,13 @@ void colisao(struct Lixo lixos[], int i, int max_lixos, struct Lixeira *lixeira,
                 lixeira->multiplicador = 8;
                 lixeira->combo = 0;
             }
+            resultado = 1;
         }
         else {
             lixeira->vida -= 2;
             lixeira->combo = 0;
             lixeira->multiplicador = 1;
+            resultado = 2;
         }
 
         int distancia = (200 + rand() % 251);
@@ -97,5 +100,8 @@ void colisao(struct Lixo lixos[], int i, int max_lixos, struct Lixeira *lixeira,
         lixo->y = -distancia;
         tipoLixo(lixo);
         posicionarLixoSeguro(lixos, i, max_lixos, i);
+        resultado = 3;
     }
+
+    return resultado;
 }

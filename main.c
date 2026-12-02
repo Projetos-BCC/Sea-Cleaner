@@ -3,6 +3,8 @@
 #include <allegro5/allegro_font.h>
 #include <allegro5/allegro_ttf.h>
 #include <allegro5/allegro_image.h>
+#include <allegro5/allegro_audio.h>
+#include <allegro5/allegro_acodec.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -100,6 +102,12 @@ void salvarProgresso(int maiorFase, int jogoZerado, int highscore) {
     }
 }
 
+void tocarSom(ALLEGRO_SAMPLE* som) {
+    if (som != NULL) {
+        al_play_sample(som, 0.3, 0.0, 1.0, ALLEGRO_PLAYMODE_ONCE, NULL);
+    }
+}
+
 int main(void) {
 
     //INICIACAO ADDONS DO ALLEGRO
@@ -110,6 +118,9 @@ int main(void) {
     al_init_font_addon();
     al_init_ttf_addon();
     al_init_image_addon();
+    al_install_audio();
+    al_init_acodec_addon();
+    al_reserve_samples(8);
 
     ALLEGRO_DISPLAY* janela = al_create_display(largura_tela, altura_tela);
 
@@ -127,6 +138,22 @@ int main(void) {
     ALLEGRO_BITMAP* peixes2 = al_load_bitmap("images/peixes2.png");
     ALLEGRO_BITMAP* vitoria = al_load_bitmap("images/seaCleanerVitoria.png");
 
+    //INICIALIZACAO DOS SONS
+    ALLEGRO_SAMPLE* som_clique = al_load_sample("sounds/click.wav");
+    ALLEGRO_SAMPLE* som_inicio = al_load_sample("sounds/inicia.wav");
+    ALLEGRO_SAMPLE* som_coleta = al_load_sample("sounds/coleta.wav");
+    ALLEGRO_SAMPLE* som_dano = al_load_sample("sounds/dano.wav");
+    ALLEGRO_SAMPLE* som_gameover = al_load_sample("sounds/gameover.wav");
+    ALLEGRO_SAMPLE* som_powerup = al_load_sample("sounds/powerup.wav");
+    ALLEGRO_SAMPLE* som_vitoria = al_load_sample("sounds/vitoria.wav");
+
+    ALLEGRO_AUDIO_STREAM* musica = al_load_audio_stream("sounds/fundo.wav", 4, 2048);
+
+    if (musica != NULL) {
+        al_attach_audio_stream_to_mixer(musica, al_get_default_mixer());
+        al_set_audio_stream_playmode(musica, ALLEGRO_PLAYMODE_LOOP);
+        al_set_audio_stream_gain(musica, 0.15);
+    }
 
     ALLEGRO_EVENT_QUEUE* fila_eventos = al_create_event_queue();
     ALLEGRO_TIMER* timer = al_create_timer(1.0 / 60.0);
@@ -232,11 +259,13 @@ int main(void) {
                     if (evento.mouse.button == 1) {
                         reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma, &novoRecorde);
                         estado = ESTADO_JOGANDO;
+                        tocarSom(som_clique);
                     }
                 } else if (evento.mouse.x > 192 && evento.mouse.x < 607 && evento.mouse.y > 550 && evento.mouse.y < 618) {
                     if (evento.mouse.button == 1) {
                         reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma, &novoRecorde);
                         estado = ESTADO_ENCICLOPEDIA;
+                        tocarSom(som_clique);
                     }
                 }
                 
@@ -246,15 +275,18 @@ int main(void) {
                     if (evento.mouse.button == 1) {
                         reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma, &novoRecorde);
                         estado = ESTADO_JOGANDO;
+                        tocarSom(som_clique);
                     }
                 } else if (evento.mouse.x > 365 && evento.mouse.x < 493 && evento.mouse.y > 564 && evento.mouse.y < 605) {
                     if (evento.mouse.button == 1) {
                         estado = ESTADO_MENU;
+                        tocarSom(som_clique);
                     }
                 }
                 else if (evento.mouse.x > 500 && evento.mouse.x < 616 && evento.mouse.y > 564 && evento.mouse.y < 605) {
                     if (evento.mouse.button == 1) {
                         estado = ESTADO_ENCICLOPEDIA;
+                        tocarSom(som_clique);
                     }
                 }
             }
@@ -302,17 +334,20 @@ int main(void) {
                         estado = ESTADO_ESPECIE;
                         telaPeixe = 8; 
                     }
+                    tocarSom(som_clique);
                 }
             }
             else if (estado == ESTADO_VITORIA) {
                 if (evento.mouse.x > 140 && evento.mouse.x < 394 && evento.mouse.y > 753 && evento.mouse.y < 856) {
                     if (evento.mouse.button == 1) {
                         estado = ESTADO_MENU;
+                        tocarSom(som_clique);
                     }
                 }
                 else if (evento.mouse.x > 424 && evento.mouse.x < 658 && evento.mouse.y > 753 && evento.mouse.y < 856) {
                     if (evento.mouse.button == 1) {
                         estado = ESTADO_ENCICLOPEDIA;
+                        tocarSom(som_clique);
                     }
                 }
             }
@@ -386,7 +421,14 @@ int main(void) {
                             atrairLixo(&lixos[i], lixeira);
                         }
                         moverLixo(&lixos[i]);
-                        colisao(lixos, i, max_lixos, &lixeira, &pontuacao);
+                        int resultado = colisao(lixos, i, max_lixos, &lixeira, &pontuacao);
+
+                        if (resultado == 1) {
+                            tocarSom(som_coleta);
+                        }
+                        else if (resultado == 2 || resultado == 3 && lixeira.vida > 1) {
+                            tocarSom(som_dano);
+                        }
                         
                     }
                     
@@ -407,7 +449,7 @@ int main(void) {
                         powerUp.ativo = 0;
 
                         ativaPowerUp(powerUp, &lixeira, &tempoLento, &tempoIma);
-
+                        tocarSom(som_powerup);
                     }
                 }
 
@@ -417,9 +459,11 @@ int main(void) {
 
                 if (lixeira.vida <= 0) {
                     estado = ESTADO_GAMEOVER;
+                    tocarSom(som_gameover);
                     salvarProgresso(maiorFase, jogoZerado, highScore);
                 } else if (fase == 5 && lixeira.acertos >= fim) {
                     estado = ESTADO_VITORIA;
+                    tocarSom(som_vitoria);
                     jogoZerado = 1;
                     salvarProgresso(maiorFase, jogoZerado, highScore);
                 }
@@ -539,6 +583,15 @@ int main(void) {
     al_destroy_bitmap(peixes2);
     al_destroy_bitmap(fundo_especie);
     al_destroy_bitmap(vitoria);
+
+    al_destroy_audio_stream(musica);
+    al_destroy_sample(som_clique);
+    al_destroy_sample(som_inicio);
+    al_destroy_sample(som_coleta);
+    al_destroy_sample(som_dano);
+    al_destroy_sample(som_gameover);
+    al_destroy_sample(som_powerup);
+    al_destroy_sample(som_vitoria);
 
     return 0;
 }
