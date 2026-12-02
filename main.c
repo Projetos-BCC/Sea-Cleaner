@@ -143,6 +143,9 @@ int main(void) {
     ALLEGRO_BITMAP* fase3 = al_load_bitmap("images/fase3.png");
     ALLEGRO_BITMAP* fase4 = al_load_bitmap("images/fase4.png");
     ALLEGRO_BITMAP* fase5 = al_load_bitmap("images/fase5.png");
+    ALLEGRO_BITMAP* tutorial = al_load_bitmap("images/tutorial.png");
+    ALLEGRO_BITMAP* icone = al_load_bitmap("images/icone.png");
+        al_set_display_icon(janela, icone);
     al_set_new_bitmap_flags(0);
 
     //INICIALIZACAO DOS SONS
@@ -209,6 +212,7 @@ int main(void) {
     int maiorFase = 1;
     int telaPeixe = -1;
     int novoRecorde = 0;
+    int mostrarTutorial = 0;
 
     carregarProgresso(&maiorFase, &jogoZerado, &highScore);
 
@@ -272,6 +276,17 @@ int main(void) {
                     if (evento.mouse.button == 1) {
                         reiniciarPartida(&pontuacao, &lixeira, lixos, max_lixos, &highScore, &aviso, &powerUp, &tempoLento, &tempoIma, &novoRecorde);
                         estado = ESTADO_ENCICLOPEDIA;
+                        tocarSom(som_clique);
+                    }
+                }
+                else if (evento.mouse.x > 708 && evento.mouse.x < 780 && evento.mouse.y > 803 && evento.mouse.y < 880) {
+                    if (evento.mouse.button == 1) {
+                        mostrarTutorial = 1;
+                        tocarSom(som_clique);
+                    }
+                } else if (mostrarTutorial == 1) {
+                    if (evento.mouse.button == 1 && evento.mouse.x > 728 && evento.mouse.x < 780 && evento.mouse.y > 168 && evento.mouse.y < 216) {
+                        mostrarTutorial = 0;
                         tocarSom(som_clique);
                     }
                 }
@@ -370,6 +385,13 @@ int main(void) {
 
             if (estado == ESTADO_MENU) {
                 al_draw_bitmap(fundo_menu, 0, 0, 0);
+
+                if (mostrarTutorial == 1) {
+                    al_draw_filled_rectangle(0, 0, largura_tela, altura_tela, al_map_rgba(0, 0, 0, 150));
+                    al_draw_scaled_bitmap(tutorial, 0, 0,
+                        al_get_bitmap_width(tutorial), al_get_bitmap_height(tutorial),
+                        0, 150, 800, 600, 0);
+                }
             }
             else if (estado == ESTADO_JOGANDO) {
 
@@ -652,6 +674,8 @@ int main(void) {
     al_destroy_bitmap(fase3);
     al_destroy_bitmap(fase4);
     al_destroy_bitmap(fase5);
+    al_destroy_bitmap(tutorial);
+    al_destroy_bitmap(icone);
 
     al_destroy_audio_stream(musica);
     al_destroy_sample(som_clique);
