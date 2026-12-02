@@ -125,6 +125,7 @@ int main(void) {
     ALLEGRO_DISPLAY* janela = al_create_display(largura_tela, altura_tela);
 
     //INICIALIZACAO DOS SPRITES
+    al_set_new_bitmap_flags(ALLEGRO_NO_PRESERVE_TEXTURE);
     ALLEGRO_BITMAP* sprite_lixeiras = al_load_bitmap("images/lixeiras2d.png");
     ALLEGRO_BITMAP* sprite_lixos = al_load_bitmap("images/lixos2d.png");
     ALLEGRO_BITMAP* fundo_menu = al_load_bitmap("images/seaCleanerMenu.png");
@@ -137,6 +138,12 @@ int main(void) {
     ALLEGRO_BITMAP* peixes1 = al_load_bitmap("images/peixes1.png");
     ALLEGRO_BITMAP* peixes2 = al_load_bitmap("images/peixes2.png");
     ALLEGRO_BITMAP* vitoria = al_load_bitmap("images/seaCleanerVitoria.png");
+    ALLEGRO_BITMAP* fase1 = al_load_bitmap("images/fase1.png");
+    ALLEGRO_BITMAP* fase2 = al_load_bitmap("images/fase2.png");
+    ALLEGRO_BITMAP* fase3 = al_load_bitmap("images/fase3.png");
+    ALLEGRO_BITMAP* fase4 = al_load_bitmap("images/fase4.png");
+    ALLEGRO_BITMAP* fase5 = al_load_bitmap("images/fase5.png");
+    al_set_new_bitmap_flags(0);
 
     //INICIALIZACAO DOS SONS
     ALLEGRO_SAMPLE* som_clique = al_load_sample("sounds/click.wav");
@@ -366,15 +373,22 @@ int main(void) {
             }
             else if (estado == ESTADO_JOGANDO) {
 
+                if (fase == 1) {
+                    al_draw_tinted_bitmap(fase1, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+                else if (fase == 2) {
+                    al_draw_tinted_bitmap(fase2, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+                else if (fase == 3) {
+                    al_draw_tinted_bitmap(fase3, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+                else if (fase == 4) {
+                    al_draw_tinted_bitmap(fase4, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+                else if (fase == 5) {
+                    al_draw_tinted_bitmap(fase5, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
                 
-                 /*al_draw_scaled_bitmap(
-                    fundo_rio,
-                    0, 0,       // Posição inicial dentro do recorte
-                    250, 664,     // Tamanho original do recorte
-                    0, 0,   // Posição na tela
-                    800, 900,   // Tamanho desejado na tela
-                    0
-                );*/
                 
                 
                 exibeLixeira(lixeira, sprite_lixeiras);
@@ -498,6 +512,23 @@ int main(void) {
                 
             }
             else if (estado == ESTADO_PAUSADO) {
+
+                if (fase == 1) {
+                    al_draw_tinted_bitmap(fase1, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+                else if (fase == 2) {
+                    al_draw_tinted_bitmap(fase2, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+                else if (fase == 3) {
+                    al_draw_tinted_bitmap(fase3, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+                else if (fase == 4) {
+                    al_draw_tinted_bitmap(fase4, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+                else if (fase == 5) {
+                    al_draw_tinted_bitmap(fase5, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+
                 exibeLixeira(lixeira, sprite_lixeiras);
 
                 for (int i = 0; i < max_lixos; i++) {
@@ -583,6 +614,11 @@ int main(void) {
     al_destroy_bitmap(peixes2);
     al_destroy_bitmap(fundo_especie);
     al_destroy_bitmap(vitoria);
+    al_destroy_bitmap(fase1);
+    al_destroy_bitmap(fase2);
+    al_destroy_bitmap(fase3);
+    al_destroy_bitmap(fase4);
+    al_destroy_bitmap(fase5);
 
     al_destroy_audio_stream(musica);
     al_destroy_sample(som_clique);
