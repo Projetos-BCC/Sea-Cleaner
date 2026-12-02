@@ -498,6 +498,22 @@ int main(void) {
 
             }
             else if (estado == ESTADO_GAMEOVER) {
+                if (fase == 1) {
+                    al_draw_tinted_bitmap(fase1, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+                else if (fase == 2) {
+                    al_draw_tinted_bitmap(fase2, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+                else if (fase == 3) {
+                    al_draw_tinted_bitmap(fase3, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+                else if (fase == 4) {
+                    al_draw_tinted_bitmap(fase4, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+                else if (fase == 5) {
+                    al_draw_tinted_bitmap(fase5, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+
                 al_draw_bitmap(gameOver, 180, 210, 0);
 
                 if (pontuacao > highScore) {
@@ -548,6 +564,23 @@ int main(void) {
 
             }
             else if (estado == ESTADO_VITORIA) {
+                if (fase == 1) {
+                    al_draw_tinted_bitmap(fase1, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+                else if (fase == 2) {
+                    al_draw_tinted_bitmap(fase2, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+                else if (fase == 3) {
+                    al_draw_tinted_bitmap(fase3, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+                else if (fase == 4) {
+                    al_draw_tinted_bitmap(fase4, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+                else if (fase == 5) {
+                    al_draw_tinted_bitmap(fase5, al_map_rgba_f(0.7, 0.7, 0.7, 0.7), 0, 0, 0);
+                }
+
+
                 al_draw_bitmap(vitoria, 0, 0, 0);
            
                 if (pontuacao > highScore) {
