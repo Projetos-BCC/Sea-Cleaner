@@ -3,5 +3,8 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Project Path="../InstaladorSeaCleaner/InstaladorSeaCleaner.vdproj" Type="Installer">
+    <Build />
+  </Project>
   <Project Path="SeaCleaner.vcxproj" Id="b876174a-e270-4dcf-b8d6-028847a0e9b5" />
 </Solution>
