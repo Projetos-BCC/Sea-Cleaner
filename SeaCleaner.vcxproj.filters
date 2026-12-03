@@ -69,5 +69,11 @@
     <Image Include="images\icone.ico">
       <Filter>Arquivos de Recurso</Filter>
     </Image>
+    <Image Include="images\icon2.ico">
+      <Filter>Arquivos de Recurso</Filter>
+    </Image>
+    <Image Include="assets\images\icone.ico">
+      <Filter>Arquivos de Recurso</Filter>
+    </Image>
   </ItemGroup>
 </Project>

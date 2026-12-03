@@ -126,38 +126,38 @@ int main(void) {
 
     //INICIALIZACAO DOS SPRITES
     al_set_new_bitmap_flags(ALLEGRO_NO_PRESERVE_TEXTURE);
-    ALLEGRO_BITMAP* sprite_lixeiras = al_load_bitmap("images/lixeiras2d.png");
-    ALLEGRO_BITMAP* sprite_lixos = al_load_bitmap("images/lixos2d.png");
-    ALLEGRO_BITMAP* fundo_menu = al_load_bitmap("images/seaCleanerMenu.png");
-    ALLEGRO_BITMAP* pause = al_load_bitmap("images/seaCleanerPause.png");
-    ALLEGRO_BITMAP* sprite_powerUps = al_load_bitmap("images/powerUps.png");
-    ALLEGRO_BITMAP* icone_vida = al_load_bitmap("images/iconeVida.png");
-    ALLEGRO_BITMAP* gameOver = al_load_bitmap("images/seaCleanerGameOver.png");
-    ALLEGRO_BITMAP* fundo_enciclopedia = al_load_bitmap("images/enciclopedia.png");
-    ALLEGRO_BITMAP* fundo_especie = al_load_bitmap("images/tela_peixe.png");
-    ALLEGRO_BITMAP* peixes1 = al_load_bitmap("images/peixes1.png");
-    ALLEGRO_BITMAP* peixes2 = al_load_bitmap("images/peixes2.png");
-    ALLEGRO_BITMAP* vitoria = al_load_bitmap("images/seaCleanerVitoria.png");
-    ALLEGRO_BITMAP* fase1 = al_load_bitmap("images/fase1.png");
-    ALLEGRO_BITMAP* fase2 = al_load_bitmap("images/fase2.png");
-    ALLEGRO_BITMAP* fase3 = al_load_bitmap("images/fase3.png");
-    ALLEGRO_BITMAP* fase4 = al_load_bitmap("images/fase4.png");
-    ALLEGRO_BITMAP* fase5 = al_load_bitmap("images/fase5.png");
-    ALLEGRO_BITMAP* tutorial = al_load_bitmap("images/tutorial.png");
-    ALLEGRO_BITMAP* icone = al_load_bitmap("images/icone.png");
+    ALLEGRO_BITMAP* sprite_lixeiras = al_load_bitmap("assets/images/lixeiras2d.png");
+    ALLEGRO_BITMAP* sprite_lixos = al_load_bitmap("assets/images/lixos2d.png");
+    ALLEGRO_BITMAP* fundo_menu = al_load_bitmap("assets/images/seaCleanerMenu.png");
+    ALLEGRO_BITMAP* pause = al_load_bitmap("assets/images/seaCleanerPause.png");
+    ALLEGRO_BITMAP* sprite_powerUps = al_load_bitmap("assets/images/powerUps.png");
+    ALLEGRO_BITMAP* icone_vida = al_load_bitmap("assets/images/iconeVida.png");
+    ALLEGRO_BITMAP* gameOver = al_load_bitmap("assets/images/seaCleanerGameOver.png");
+    ALLEGRO_BITMAP* fundo_enciclopedia = al_load_bitmap("assets/images/enciclopedia.png");
+    ALLEGRO_BITMAP* fundo_especie = al_load_bitmap("assets/images/tela_peixe.png");
+    ALLEGRO_BITMAP* peixes1 = al_load_bitmap("assets/images/peixes1.png");
+    ALLEGRO_BITMAP* peixes2 = al_load_bitmap("assets/images/peixes2.png");
+    ALLEGRO_BITMAP* vitoria = al_load_bitmap("assets/images/seaCleanerVitoria.png");
+    ALLEGRO_BITMAP* fase1 = al_load_bitmap("assets/images/fase1.png");
+    ALLEGRO_BITMAP* fase2 = al_load_bitmap("assets/images/fase2.png");
+    ALLEGRO_BITMAP* fase3 = al_load_bitmap("assets/images/fase3.png");
+    ALLEGRO_BITMAP* fase4 = al_load_bitmap("assets/images/fase4.png");
+    ALLEGRO_BITMAP* fase5 = al_load_bitmap("assets/images/fase5.png");
+    ALLEGRO_BITMAP* tutorial = al_load_bitmap("assets/images/tutorial.png");
+    ALLEGRO_BITMAP* icone = al_load_bitmap("assets/images/icone.png");
         al_set_display_icon(janela, icone);
     al_set_new_bitmap_flags(0);
 
     //INICIALIZACAO DOS SONS
-    ALLEGRO_SAMPLE* som_clique = al_load_sample("sounds/click.ogg");
-    ALLEGRO_SAMPLE* som_inicio = al_load_sample("sounds/inicia.ogg");
-    ALLEGRO_SAMPLE* som_coleta = al_load_sample("sounds/coleta.ogg");
-    ALLEGRO_SAMPLE* som_dano = al_load_sample("sounds/dano.ogg");
-    ALLEGRO_SAMPLE* som_gameover = al_load_sample("sounds/gameover.ogg");
-    ALLEGRO_SAMPLE* som_powerup = al_load_sample("sounds/powerup.ogg");
-    ALLEGRO_SAMPLE* som_vitoria = al_load_sample("sounds/vitoria.ogg");
+    ALLEGRO_SAMPLE* som_clique = al_load_sample("assets/sounds/click.ogg");
+    ALLEGRO_SAMPLE* som_inicio = al_load_sample("assets/sounds/inicia.ogg");
+    ALLEGRO_SAMPLE* som_coleta = al_load_sample("assets/sounds/coleta.ogg");
+    ALLEGRO_SAMPLE* som_dano = al_load_sample("assets/sounds/dano.ogg");
+    ALLEGRO_SAMPLE* som_gameover = al_load_sample("assets/sounds/gameover.ogg");
+    ALLEGRO_SAMPLE* som_powerup = al_load_sample("assets/sounds/powerup.ogg");
+    ALLEGRO_SAMPLE* som_vitoria = al_load_sample("assets/sounds/vitoria.ogg");
 
-    ALLEGRO_AUDIO_STREAM* musica = al_load_audio_stream("sounds/fundo.ogg", 4, 2048);
+    ALLEGRO_AUDIO_STREAM* musica = al_load_audio_stream("assets/sounds/fundo.ogg", 4, 2048);
 
     if (musica != NULL) {
         al_attach_audio_stream_to_mixer(musica, al_get_default_mixer());
@@ -169,10 +169,10 @@ int main(void) {
     ALLEGRO_TIMER* timer = al_create_timer(1.0 / 60.0);
 
     //TAMANHO DOS TEXTOS
-    ALLEGRO_FONT* fonte = al_load_ttf_font("font/fonte.ttf", 8, 0);
-    ALLEGRO_FONT* peixes = al_load_ttf_font("font/fonte.ttf", 10, 0);
-    ALLEGRO_FONT* pontos = al_load_ttf_font("font/fonte.ttf", 16, 0);
-    ALLEGRO_FONT* titulo = al_load_ttf_font("font/fonte.ttf", 24, 0);
+    ALLEGRO_FONT* fonte = al_load_ttf_font("assets/font/fonte.ttf", 8, 0);
+    ALLEGRO_FONT* peixes = al_load_ttf_font("assets/font/fonte.ttf", 10, 0);
+    ALLEGRO_FONT* pontos = al_load_ttf_font("assets/font/fonte.ttf", 16, 0);
+    ALLEGRO_FONT* titulo = al_load_ttf_font("assets/font/fonte.ttf", 24, 0);
 
     al_register_event_source(fila_eventos, al_get_display_event_source(janela));
     al_register_event_source(fila_eventos, al_get_timer_event_source(timer));

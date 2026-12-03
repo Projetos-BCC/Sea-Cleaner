@@ -188,6 +188,8 @@
     <ResourceCompile Include="recursos.rc" />
   </ItemGroup>
   <ItemGroup>
+    <Image Include="assets\images\icone.ico" />
+    <Image Include="images\icon2.ico" />
     <Image Include="images\icone.ico" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
